@@ -6,8 +6,11 @@ import { Provider, createClient } from "urql";
 import { PostLoginContainer } from "./request/postLoginContainer";
 import { useLogContainer } from "./pages/useLogContainer";
 
+const graphqlUrl =
+  process.env.REACT_APP_GRAPHQL_URL || "http://localhost:3001/graphql";
+
 const client = createClient({
-  url: "http://localhost:3001/graphql",
+  url: graphqlUrl,
   fetchOptions: {
     mode: "cors",
   },
