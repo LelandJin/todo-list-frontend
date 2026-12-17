@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Input, Button } from "antd";
 import { EditPasswordContainer } from "../request/editPasswordContainer";
 
@@ -6,18 +6,31 @@ function EditPassword() {
   const [newPassword, setNewPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
   const {
-    password,
+    userName,
     setPassword,
     editPassword,
-    editPasswordVariables,
   } = EditPasswordContainer.useContainer();
-  useEffect(() => {
-    if (newPassword !== "" && confirmPassword !== "") {
-      if (newPassword === confirmPassword) {
-        setPassword(newPassword);
-      }
+
+  const handleSubmit = async () => {
+    if (!newPassword || !confirmPassword) {
+      alert("请输入新密码并确认");
+      return;
     }
-  }, [newPassword && confirmPassword]);
+    if (confirmPassword !== newPassword) {
+      alert("密码不一致请核对");
+      return;
+    }
+    setPassword(newPassword);
+    const result = await editPassword({
+      username: userName,
+      password: newPassword,
+    });
+    if (!result.error) {
+      setPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    }
+  };
 
   return (
     <div
@@ -32,32 +45,30 @@ function EditPassword() {
     >
       <div>
         <Input.Password
+          value={newPassword}
           placeholder="新密码"
+          aria-label="新密码"
+          autoComplete="new-password"
           style={{ color: "#000", marginTop: "10px" }}
           onChange={(event) => {
             setNewPassword(event.target.value);
           }}
-        ></Input.Password>
+        />
         <Input.Password
+          value={confirmPassword}
           placeholder="密码确认"
+          aria-label="密码确认"
+          autoComplete="new-password"
           style={{ marginTop: "10px", color: "#000" }}
           onChange={(event) => {
             setConfirmPassword(event.target.value);
           }}
-        ></Input.Password>
+          onPressEnter={handleSubmit}
+        />
         <Button
           type="primary"
           style={{ marginTop: "12px" }}
-          onClick={() => {
-            newPassword &&
-              confirmPassword &&
-              confirmPassword !== newPassword &&
-              alert("密码不一致请核对");
-            newPassword &&
-              confirmPassword &&
-              confirmPassword === newPassword &&
-              editPassword(editPasswordVariables);
-          }}
+          onClick={handleSubmit}
         >
           submit
         </Button>

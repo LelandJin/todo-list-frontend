@@ -11,14 +11,22 @@ export default function TodoList() {
   const {
     data,
     todo,
-    itemId,
     setTodo,
-    setData,
-    setId,
     executeQuery,
   } = todoContainer.useContainer();
-  const { addItem, variables } = AddItemContainer.useContainer();
-  
+  const { addItem } = AddItemContainer.useContainer();
+
+  const handleAddTodo = async () => {
+    const trimmed = todo.trim();
+    if (!trimmed) {
+      return;
+    }
+    const result = await addItem({ item: trimmed });
+    if (!result.error) {
+      setTodo("");
+      executeQuery({ requestPolicy: "network-only" });
+    }
+  };
 
   return (
     <div
@@ -32,10 +40,13 @@ export default function TodoList() {
     >
       <div>
         <Input
-          placeholder={""}
+          value={todo}
+          placeholder="输入待办事项"
+          aria-label="新增待办事项"
           onChange={(event) => {
             setTodo(event.target.value);
           }}
+          onPressEnter={handleAddTodo}
           style={{
             width: "250px",
             marginRight: "10px",
@@ -43,30 +54,33 @@ export default function TodoList() {
             textAlign: "center",
             backgroundColor: "initial",
           }}
-        ></Input>
+        />
         <Button
           type="primary"
           style={{ borderRadius: "3px" }}
-          onClick={() => {
-         
-            addItem(variables);
-            executeQuery();
-          }}
+          onClick={handleAddTodo}
         >
           add todo
         </Button>
       </div>
-      <div style={{ marginTop: "10px", width: "350px" }}>
-        {data.map((todo, index) => {
+      <ul
+        style={{
+          listStyle: "none",
+          padding: 0,
+          marginTop: "10px",
+          width: "350px",
+        }}
+      >
+        {data.map((item) => {
           return (
-            <EditItemContainer.Provider key={index}>
+            <EditItemContainer.Provider key={item.itemId}>
               <DeleteItemContainer.Provider>
-                <TodoComponent name={todo.item} id={todo.itemId} key={index} />
+                <TodoComponent name={item.item} id={item.itemId} />
               </DeleteItemContainer.Provider>
             </EditItemContainer.Provider>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }

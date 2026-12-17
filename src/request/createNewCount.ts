@@ -1,8 +1,6 @@
-import { createClient, useMutation } from "urql";
+import { useMutation } from "urql";
 import { useEffect, useState } from "react";
 import { createContainer } from "unstated-next";
-import { todoContainer } from "../pages/todoContainer";
-import { useLogContainer } from "../pages/useLogContainer";
 
 const CreateNewCount = `
 mutation l ($username:ID,$password:String){
@@ -24,13 +22,14 @@ function useCreateNewCount() {
   };
   const [postStatus, setPost] = useState<string>("");
   useEffect(() => {
-    createNewCountResult.data &&
-      console.log(createNewCountResult.data.createList);
-    createNewCountResult.data && setPost("success");
-    createNewCountResult.data && alert("成功");
-
-    createNewCountResult.error && setPost("failed");
-  }, [createNewCountResult.data]);
+    if (createNewCountResult.data) {
+      setPost("success");
+      alert("成功");
+    } else if (createNewCountResult.error) {
+      setPost("failed");
+      alert("创建账户失败，请重试");
+    }
+  }, [createNewCountResult.data, createNewCountResult.error]);
   return {
     createNewCountVariables,
     createNewCount,
@@ -38,6 +37,7 @@ function useCreateNewCount() {
     setNewCountName,
     newCountPassword,
     setNewCountPassword,
+    postStatus,
   };
 }
 export const CreateNewCountContainer = createContainer(useCreateNewCount);

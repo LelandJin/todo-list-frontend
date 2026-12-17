@@ -18,12 +18,14 @@ function useAddItem() {
   const variables = { item: todo };
   const [postStatus, setPost] = useState<string>("");
   useEffect(() => {
-    addItemResule.data && console.log(addItemResule.data.createList);
-    addItemResule.data && setPost("success");
-    addItemResule.data && alert("成功");
-
-    addItemResule.error && setPost("failed");
-  }, [addItemResule.data]);
-  return { addItem, addItemResule, variables };
+    if (addItemResule.data) {
+      setPost("success");
+      alert("成功");
+    } else if (addItemResule.error) {
+      setPost("failed");
+      alert("添加失败，请重试");
+    }
+  }, [addItemResule.data, addItemResule.error]);
+  return { addItem, addItemResule, variables, postStatus };
 }
 export const AddItemContainer = createContainer(useAddItem);

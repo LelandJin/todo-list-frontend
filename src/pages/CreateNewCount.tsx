@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Input, Button } from "antd";
 import { CreateNewCountContainer } from "../request/createNewCount";
 
@@ -6,19 +6,38 @@ function CreateNewCount() {
   const [newPassword, setPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
   const {
+    newCountUserName,
     setNewCountPassword,
     setNewCountName,
-    createNewCountVariables,
     createNewCount,
   } = CreateNewCountContainer.useContainer();
-  useEffect(() => {
-    if (newPassword !== "" && confirmPassword !== "") {
-      if (newPassword === confirmPassword) {
-        // console.log("same");
-        setNewCountPassword(newPassword);
-      } 
+
+  const handleSubmit = async () => {
+    const username = newCountUserName.trim();
+    if (!username) {
+      alert("请输入用户名");
+      return;
     }
-  }, [newPassword && confirmPassword]);
+    if (!newPassword || !confirmPassword) {
+      alert("请输入密码并确认");
+      return;
+    }
+    if (confirmPassword !== newPassword) {
+      alert("密码不一致请核对");
+      return;
+    }
+    setNewCountPassword(newPassword);
+    const result = await createNewCount({
+      username,
+      password: newPassword,
+    });
+    if (!result.error) {
+      setNewCountName("");
+      setNewCountPassword("");
+      setPassword("");
+      setConfirmPassword("");
+    }
+  };
 
   return (
     <div
@@ -33,39 +52,40 @@ function CreateNewCount() {
     >
       <div style={{ width: "400px" }}>
         <Input
+          value={newCountUserName}
           placeholder="用户名"
+          aria-label="用户名"
+          autoComplete="username"
           style={{ color: "#000" }}
           onChange={(event) => {
             setNewCountName(event.target.value);
           }}
-        ></Input>
+        />
         <Input.Password
+          value={newPassword}
           placeholder="密码"
+          aria-label="密码"
+          autoComplete="new-password"
           style={{ color: "#000", marginTop: "10px" }}
           onChange={(event) => {
             setPassword(event.target.value);
           }}
-        ></Input.Password>
+        />
         <Input.Password
+          value={confirmPassword}
           placeholder="密码确认"
+          aria-label="密码确认"
+          autoComplete="new-password"
           style={{ marginTop: "10px", color: "#000" }}
           onChange={(event) => {
             setConfirmPassword(event.target.value);
           }}
-        ></Input.Password>
+          onPressEnter={handleSubmit}
+        />
         <Button
           type="primary"
           style={{ marginTop: "12px" }}
-          onClick={() => {
-            newPassword &&
-              confirmPassword &&
-              confirmPassword !== newPassword &&
-              alert("密码不一致请核对");
-            newPassword &&
-              confirmPassword &&
-              confirmPassword === newPassword &&
-              createNewCount(createNewCountVariables);
-          }}
+          onClick={handleSubmit}
         >
           submit
         </Button>

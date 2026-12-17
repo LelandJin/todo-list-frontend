@@ -20,18 +20,22 @@ function useEditPassword() {
   const editPasswordVariables = { username: userName, password: password };
   const [postStatus, setPost] = useState<string>("");
   useEffect(() => {
-    editPasswordResule.data && console.log(editPasswordResule.data.createList);
-    editPasswordResule.data && setPost("success");
-    editPasswordResule.data && alert("成功");
-
-    editPasswordResule.error && setPost("failed");
-  }, [editPasswordResule.data]);
+    if (editPasswordResule.data) {
+      setPost("success");
+      alert("成功");
+    } else if (editPasswordResule.error) {
+      setPost("failed");
+      alert("修改密码失败，请重试");
+    }
+  }, [editPasswordResule.data, editPasswordResule.error]);
   return {
+    userName,
     editPassword,
     editPasswordResule,
     editPasswordVariables,
     setPassword,
     password,
+    postStatus,
   };
 }
 export const EditPasswordContainer = createContainer(useEditPassword);
