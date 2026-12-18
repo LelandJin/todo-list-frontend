@@ -23,6 +23,13 @@ body{
       margin: 0px;
       border: 0px;
   }
-  .top-nav Button{
-      margin-left: 5px;
-  }
+.top-nav button {
+  margin-left: 5px;
+}
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

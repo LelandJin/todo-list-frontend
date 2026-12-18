@@ -3,7 +3,6 @@ import { PostLoginContainer } from "./postLoginContainer";
 
 const PostLogin = () => {
   const { res } = PostLoginContainer.useContainer();
-  let statu: boolean = false;
 
   if (res.fetching) return <p>Loading...</p>;
   if (res.error) return <p>Errored!</p>;

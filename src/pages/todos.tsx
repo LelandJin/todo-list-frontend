@@ -6,7 +6,6 @@ import {
   Redirect,
 } from "react-router-dom";
 
-import "antd/dist/antd.css";
 import { Button } from "antd";
 import "./todos.css";
 import TodoList from "./todoList";

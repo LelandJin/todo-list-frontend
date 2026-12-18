@@ -26,7 +26,7 @@ function useTodo() {
 
   useEffect(() => {
     executeQuery();
-  }, []);
+  }, [executeQuery]);
 
   useEffect(() => {
     if (res.data && res.data.lists) {
